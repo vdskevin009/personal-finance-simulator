@@ -24,7 +24,7 @@ See the [architecture notes](docs/ARCHITECTURE.md) and [requirements](REQUIREMEN
 
 ## Run locally
 
-Install the .NET 11 RC1 SDK pinned in [global.json](global.json) (`11.0.100-rc.1.26425.128`). This is a prerelease SDK. Test SDK and ASP.NET package upgrades together. For Linux cloud environments, see [scripts/setup.sh](scripts/setup.sh).
+Install the [.NET SDK](global.json) pinned to `11.0.101`. The [Blazor project](src/Web/Web.csproj) uses ASP.NET Core `11.0.1`. Test SDK and package upgrades together. For Linux cloud environments, see [scripts/setup.sh](scripts/setup.sh).
 
 From the repository root, start the app with `dotnet run --project src/Web`. Run the checks and create a release build in a separate terminal.
 
