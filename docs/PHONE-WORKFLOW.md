@@ -1,38 +1,40 @@
-# Kevin's phone workflow
+# Using and reviewing Finance Studio on a phone
 
-## Use this app
+## Open the simulator
 
-Open [Personal Finance Simulator](https://vdskevin009.github.io/personal-finance-simulator/) in your phone browser. Bookmark it or use Add to Home Screen. FamilyHub data, DevFlow drafts and saved scenarios are specific to the browser/device; they do not sync automatically.
+Open [Finance Studio](https://vdskevin009.github.io/personal-finance-simulator/) in your browser. Bookmark it or choose **Add to Home Screen**. A saved scenario stays in that browser profile. It does not sync across devices. Use **Export CSV** to keep a copy of the projection.
 
-## One-time Codex cloud setup
+## Set up a Codex cloud task
 
-1. Open [Codex cloud](https://chatgpt.com/codex) in your phone browser and sign in to the ChatGPT account you already use. If your mobile app offers the same cloud surface, you can use it; the browser is the documented fallback. Availability depends on account access. Installing desktop Codex alone does not configure cloud environments.
-2. Connect GitHub and allow access to **vdskevin009/personal-finance-simulator**. If the repository is missing, update the GitHub connection's selected repositories. Do not create or paste a personal access token into a chat.
-3. In environment settings, create an environment for this repository. Set the setup script to `bash scripts/setup.sh`. Make `$HOME/.dotnet` available on PATH for task commands, or ask Codex to invoke `$HOME/.dotnet/dotnet`. Dependency restore needs the official Microsoft download and NuGet endpoints during setup.
-4. Select that environment and start a cloud task. Cloud work runs independently of this Windows computer. This setup requires your account session and is not automatically completed by publishing the repository.
+Contributors with repository access can prepare a change from their phone. Using the simulator itself requires no development setup.
 
-These steps follow [official Codex cloud documentation](https://learn.chatgpt.com/docs/cloud): connect GitHub, create an environment, start a task, inspect the result and open a PR. The exact menus may vary with the current mobile UI.
+1. Sign in to [Codex cloud](https://chatgpt.com/codex) in your mobile browser. Cloud access depends on your account. Installing the desktop app does not configure a cloud environment.
+2. Connect GitHub and grant access to `vdskevin009/personal-finance-simulator`. If the repository is missing, check which repositories the connection can access. Never paste a personal access token into chat.
+3. Create an environment for this repository. Set the setup script to `bash scripts/setup.sh`. Setup needs access to Microsoft downloads and NuGet for the SDK and dependency restore.
+4. Include `$HOME/.dotnet` in `PATH` for task commands or use `$HOME/.dotnet/dotnet` directly. Select the environment when starting the task. Publishing the website does not configure the environment.
+
+See the [Codex cloud guide](https://learn.chatgpt.com/docs/cloud) for setup details.
 
 ## Request a change
 
-Copy this into a new Codex cloud task for this repository:
+Replace the bracketed text in this example and submit it in the repository's cloud environment.
 
-> In vdskevin009/personal-finance-simulator, read AGENTS.md and implement [describe the change]. Keep the app compatible with GitHub Pages, existing local data and phones. Work on a feature branch. Run the domain test harness and release publish. Open a PR describing the behavior, checks and limitations. Do not merge or add paid services.
+> Read AGENTS.md and REQUIREMENTS.md in vdskevin009/personal-finance-simulator. Implement [describe the change] on a feature branch. Preserve GitHub Pages hosting, existing browser data and mobile support. Run the domain tests and publish the release build. Open a pull request describing the behavior, checks and limitations. Leave the pull request open for review and avoid paid services.
 
-Use ordinary ChatGPT to refine the idea if helpful, then submit the implementation request in the repository's Codex cloud environment. A normal chat without that environment is not guaranteed to have repository write access.
+## Review and deploy
 
-## Review, merge, deploy
+1. Open the pull request in GitHub Mobile or a browser. Review the summary and changed files. Request revisions in the cloud task if needed.
+2. Check **Build, test and deploy / build** on the latest commit. If it fails, inspect the failing job, correct the issue and wait for the new run.
+3. Once the change is approved, a maintainer can select **Squash and merge** and confirm. Use the browser if the mobile app lacks that control.
+4. In [Actions](https://github.com/vdskevin009/personal-finance-simulator/actions), check the run on `main`. Wait for the build and deployment jobs to succeed.
+5. Open the simulator and verify the change. If an older version appears, close all simulator tabs and reopen the site.
 
-1. Open the PR link in GitHub Mobile or your phone browser. Read the summary and changed files. Ask Codex for revisions in its cloud task if needed.
-2. Check that **Build, test and deploy / build** is green for the latest commit. If it is red, ask Codex to fix the failing job and wait for the new check.
-3. Review the behavior and select **Squash and merge**, then confirm. If the mobile app does not expose the needed control, use GitHub in the browser.
-4. Open [Actions](https://github.com/vdskevin009/personal-finance-simulator/actions). The main-branch run performs checks and then deploys. Wait for the deploy job to succeed.
-5. Open the app URL. Close older app tabs and reopen if a cached PWA version is still showing.
+## Redeploy or roll back
 
-## Redeploy or recover
+To redeploy the same code, select **Actions → Build, test and deploy → Run workflow** and choose `main`. To undo a change, open a revert pull request and use the same checks. Keep saved data and backups intact during recovery.
 
-To redeploy unchanged code, use Actions → Build, test and deploy → Run workflow, select main, and run. For a broken change, ask Codex to open a revert PR; review and merge it through the same checks. Never delete family backups to fix a deployment.
+## Costs and privacy
 
-## Costs and boundaries
+This project uses public GitHub Pages and standard GitHub-hosted runners. Codex cloud uses your account's allowance. The project does not purchase credits or require paid infrastructure.
 
-Hosting uses free public GitHub Pages and standard public-repository Actions runners. Codex cloud uses your account's existing access/usage allowance; this project does not purchase credits. No paid infrastructure was configured. Source code and the hosted shell are public. Do not place private records, secrets or tokens in issues, PRs, source files or AI prompts.
+The source and site are public. Keep private records, secrets and tokens out of source files, issues, pull requests and AI prompts.
