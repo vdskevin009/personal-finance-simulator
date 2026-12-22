@@ -1,49 +1,54 @@
 # Personal Finance Simulator
 
-An interactive scenario studio for mortgage overpayment, investing and compound savings growth.
+If you had an extra €500 each month, how would paying down a mortgage compare with investing the money? Finance Studio models both choices in your browser with C# and Blazor WebAssembly.
 
-[Open the app](https://vdskevin009.github.io/personal-finance-simulator/) · [CI](https://github.com/vdskevin009/personal-finance-simulator/actions) · [Phone workflow](docs/PHONE-WORKFLOW.md)
+[Open the simulator](https://vdskevin009.github.io/personal-finance-simulator/) · [Calculation model](src/Core/Finance.cs) · [Domain tests](tests/Core.Tests/Program.cs) · [CI runs](https://github.com/vdskevin009/personal-finance-simulator/actions/workflows/ci.yml)
 
-## MVP features
+## Try it in 30 seconds
 
-Fixed-rate amortization; equal-budget extra-payment versus investment comparison; freed payments invested after payoff; standalone savings projection; negative returns; inflation-adjusted savings; yearly charts and tables; CSV export; local saved scenario.
+1. Open **Mortgage vs investing**. Start with the default €250,000 mortgage at 3.5% over 25 years.
+2. Set **Extra monthly budget** to `500` and select **Update projection**. The **Early payoff** card should show **15y 5m**.
+3. In **Year by year**, compare **Invest net** and **Prepay net**. Each column shows investments minus outstanding mortgage debt. Use **Export CSV** to inspect the balances behind those numbers.
+
+Both strategies start with the same investments and spend the same amount each month. One invests the extra €500 at the end of each month. The other puts it toward the loan. Once the loan is paid off, the full monthly budget goes into investments for the rest of the 25 years.
+
+For a separate savings projection, open **Savings & growth**. You can try a negative return, see the final balance in today's money and save a scenario in this browser.
+
+## How it works
+
+- [Finance.cs](src/Core/Finance.cs) calculates payments, interest and investment growth month by month. It converts the effective annual investment return to a monthly rate and applies contributions at month-end.
+- [Dashboard.razor](src/Web/Dashboard.razor) displays the results as charts and tables. The model has no UI, network or storage dependencies.
+- [The test harness](tests/Core.Tests/Program.cs) checks known payments, zero rates, negative returns and invalid inputs. One check sets the extra budget to zero and verifies that both strategies end with the same net position.
+
+See the [architecture notes](docs/ARCHITECTURE.md) and [requirements](REQUIREMENTS.md) for assumptions, design decisions and planned features.
 
 ## Run locally
 
-Install the SDK pinned in global.json: .NET 11 RC1 (11.0.100-rc.1.26425.128). This is a prerelease SDK; update the SDK and ASP.NET package versions together after testing.
+Install the [.NET SDK](global.json) pinned to `11.0.101`. The [Blazor project](src/Web/Web.csproj) uses ASP.NET Core `11.0.1`. Test SDK and package upgrades together. For Linux cloud environments, see [scripts/setup.sh](scripts/setup.sh).
+
+From the repository root, start the app with `dotnet run --project src/Web`. Run the checks and create a release build in a separate terminal.
 
 ```sh
-dotnet run --project src/Web
-# Meaningful domain tests, using a dependency-free executable harness:
 dotnet run --project tests/Core.Tests -c Release
 dotnet publish src/Web -c Release -o artifacts/site
 ```
 
-The harness exits nonzero on a failed assertion. It is deliberately run with **dotnet run**, not dotnet test.
-
-## Repository layout
-
-- src/Core: domain rules and calculations
-- src/Web: responsive Blazor WebAssembly UI, persistence adapter and PWA assets
-- tests/Core.Tests: executable domain tests
-- docs: architecture, roadmap and phone instructions
-- .github/workflows/ci.yml: PR checks and main-branch deployment
-- scripts/setup.sh: Linux cloud environment setup
+The domain tests are a dependency-free executable. Use `dotnet run` to invoke them. A failed assertion produces a nonzero exit code.
 
 ## Hosting and delivery
 
-Public GitHub repository + GitHub Pages. No server, database, paid AI API or paid infrastructure. Standard public-repository GitHub-hosted runners are used. Changes on a feature branch go through a PR; merge to main builds, tests and deploys. Manual redeploy: Actions → Build, test and deploy → Run workflow → main.
+The static app runs on GitHub Pages without an application server, database or paid API. The [GitHub Actions workflow](.github/workflows/ci.yml) runs the domain tests and publishes a release build on every pull request. It sets the Pages base path before publishing so that the offline asset hashes match the deployed files. Only runs on `main` deploy the site.
 
-Pages source must be **GitHub Actions** in Settings → Pages. The build changes the base href before publishing so offline integrity hashes match the Pages subpath. Rollback by reverting the problematic merge in a new PR; the revert deployment replaces the current build.
+Set **Settings → Pages → Source** to **GitHub Actions**. To redeploy, choose **Actions → Build, test and deploy → Run workflow** and select `main`. To roll back, revert the change in a new pull request. See [mobile review and deployment](docs/PHONE-WORKFLOW.md) for the phone workflow.
 
-## Honest limitations
+## Assumptions and privacy
 
-Illustrative assumptions, not forecasts or individualized advice. Excludes tax, fees, insurance, property prices and repayment penalties. Constant rates and returns are assumed. Currency selection changes labels, not exchange rates.
+These projections illustrate scenarios. They cannot predict returns or provide personal financial advice. The model assumes a fixed mortgage rate and constant investment returns. It excludes property value, taxes, fees, insurance and early repayment penalties. Changing the currency only changes the display label.
 
-Browser storage is scoped to the origin and profile, not a security boundary between apps on the same github.io origin. Do not store sensitive production data. There are no analytics or third-party scripts. Offline assets are cached after a successful first load; close all app tabs and reopen after a new deployment to activate the waiting service worker.
+Saved scenarios stay in the current browser profile. Other apps on the same `github.io` origin can access that storage. Use sample figures and keep sensitive financial records out of the app. The app includes no analytics or third-party scripts.
 
-## Next steps
+The app caches assets for offline use after a successful first load. After an update, close all app tabs and reopen the site to activate the new service worker.
 
-Scenario comparison library; irregular contributions; fees and taxes as explicit optional assumptions; inflation-adjusted comparison; amortization export.
+## Roadmap
 
-See [architecture](docs/ARCHITECTURE.md).
+Ideas for future versions include a library of saved scenarios, irregular contributions, optional fees and taxes, an inflation-adjusted mortgage comparison and an amortization schedule export.
